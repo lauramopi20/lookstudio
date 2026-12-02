@@ -239,9 +239,38 @@ function renderItems(){
   info.innerHTML='<strong></strong><small></small>';
   info.querySelector('strong').textContent=item.name;
   info.querySelector('small').textContent=item.category+(item.color?' · '+item.color:'');
-  const del=document.createElement('button');del.className='remove';del.textContent='Eliminar';
-  del.onclick=()=>{if(confirm('¿Eliminar esta prenda?')){items=items.filter(x=>x.id!==item.id);persist();renderItems();renderSummary();}};
-  el.innerHTML=img;el.append(info,del);$('items').append(el);
+  const edit=document.createElement('button');
+edit.className='secondary';
+edit.textContent='Editar';
+edit.onclick=()=>{
+ const name=prompt('Nombre de la prenda:',item.name);
+ if(name===null)return;
+ if(!name.trim()){alert('Escribe un nombre.');return;}
+ const category=prompt('Categoría:',item.category);
+ if(category===null)return;
+ const color=prompt('Color:',item.color||'');
+ if(color===null)return;
+ item.name=name.trim();
+ item.category=category.trim()||item.category;
+ item.color=color.trim();
+ persist();
+ renderItems();
+ renderSummary();
+};
+const del=document.createElement('button');
+del.className='remove';
+del.textContent='Eliminar';
+del.onclick=()=>{
+ if(confirm('¿Eliminar esta prenda?')){
+  items=items.filter(x=>x.id!==item.id);
+  persist();
+  renderItems();
+  renderSummary();
+ }
+};
+el.innerHTML=img;
+el.append(info,edit,del);
+$('#items').append(el);
  });
 }
 function createLook(){

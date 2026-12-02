@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#191817">
+<title>LookStudio</title>
+<style>
+:root{--bg:#f7f5f2;--dark:#211f1e;--accent:#98715e;--line:#e8e1da;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,sans-serif;padding-bottom:85px}
+header{background:#191817;color:white;padding:23px}
+.logo{font:26px Georgia;letter-spacing:2px}
+.logo span{color:#c99c80}
+header p{font-size:10px;letter-spacing:2px;color:#ccc}
+main{max-width:650px;margin:auto;padding:22px 17px}
+.page{display:none}.page.active{display:block}
+.eyebrow{color:var(--accent);font-size:10px;letter-spacing:2px;font-weight:bold}
+h1{font:36px Georgia;font-weight:normal;margin:12px 0}
+h2{font:25px Georgia;font-weight:normal}
+p{color:#827c76;font-size:14px;line-height:1.5}
+.hero{background:#e8ded5;border-radius:18px;padding:22px;margin:20px 0}
+.hero h2{font-size:29px}
+button{border:0;border-radius:10px;padding:13px 16px;background:var(--dark);color:white;font-size:13px;cursor:pointer}
+.secondary{background:#eee8e2;color:var(--dark)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.tile{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;text-align:left;color:var(--dark);min-height:120px}
+.tile span{display:block;font-size:25px;margin-bottom:12px}
+.tile strong{font:17px Georgia}
+.tile small{display:block;color:#888;margin-top:7px}
+label{display:block;font-size:12px;margin:14px 0 6px}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;background:white;font-size:14px}
+.panel,.item,.favorite,.result{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;margin:14px 0}
+.item{display:flex;align-items:center;gap:12px}
+.item img{width:65px;height:70px;object-fit:cover;border-radius:9px}
+.item div{flex:1}
+.item small{display:block;color:#888;margin-top:5px}
+.remove{background:#eee8e2;color:#333;padding:9px}
+.empty{text-align:center;padding:25px;background:white;border-radius:15px;color:#888}
+nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 2px;z-index:5}
+nav button{background:none;color:#777;padding:5px;font-size:10px}
+nav button span{display:block;font-size:20px;margin-bottom:4px}
+nav button.active{color:var(--accent);font-weight:bold}
+.piece{background:#f4f0ec;padding:13px;border-radius:10px;margin:8px 0;font-size:13px}
+.note{font-size:11px;color:#888;margin-top:15px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">LOOK<span>STUDIO</span></div>
+ <p>TU ESTILO, TU MUNDO</p>
+</header>
+<main>
+
+<section id="home" class="page active">
+ <div class="eyebrow">BIENVENIDO A TU ESPACIO</div>
+ <h1>¿Qué look creamos hoy?</h1>
+ <p>Descubre nuevas combinaciones con la ropa que ya tienes.</p>
+ <div class="hero">
+  <div class="eyebrow">TU ARMARIO, TUS POSIBILIDADES</div>
+  <h2>Un estilo que habla de ti.</h2>
+  <p>Organiza tus prendas y crea combinaciones para cada ocasión.</p>
+  <button onclick="go('create')">Crear mi look →</button>
+ </div>
+ <h2>Explora LookStudio</h2>
+ <div class="grid">
+  <button class="tile" onclick="go('closet')"><span>👗</span><strong>Mi armario</strong><small>Guarda tus prendas</small></button>
+  <button class="tile" onclick="go('create')"><span>✨</span><strong>Crear mi look</strong><small>Combina tu ropa</small></button>
+  <button class="tile" onclick="go('favorites')"><span>♡</span><strong>Favoritos</strong><small>Tus looks guardados</small></button>
+  <button class="tile" onclick="go('style')"><span>✧</span><strong>Mi estilo</strong><small>Mis preferencias</small></button>
+ </div>
+ <p id="summary"></p>
+</section>
+
+<section id="closet" class="page">
+ <div class="eyebrow">TU COLECCIÓN PERSONAL</div>
+ <h1>Mi armario</h1>
+ <p>Agrega fotografías y organiza las prendas que tienes.</p>
+ <div class="panel">
+  <label>Nombre de la prenda</label>
+  <input id="name" placeholder="Ej. Camiseta blanca">
+  <label>Categoría</label>
+  <select id="category">
+   <option>Parte superior</option>
+   <option>Parte inferior</option>
+   <option>Vestido</option>
+   <option>Zapatos</option>
+   <option>Abrigo</option>
+   <option>Accesorio</option>
+  </select>
+  <label>Color</label>
+  <input id="color" placeholder="Ej. Negro">
+  <label>Fotografía (opcional)</label>
+  <input id="photo" type="file" accept="image/*">
+  <button style="width:100%;margin-top:16px" onclick="addItem()">+ Añadir al armario</button>
+ </div>
+ <p id="count"></p>
+ <div id="items"></div>
+</section>
+
+<section id="create" class="page">
+ <div class="eyebrow">TU ESTILO EN CADA MOMENTO</div>
+ <h1>Crear mi look</h1>
+ <p>Elige la ocasión y descubre una combinación con tus propias prendas.</p>
+ <div class="panel">
+  <label>¿Para qué ocasión?</label>
+  <select id="occasion">
+   <option>Un día casual</option>
+   <option>Universidad o estudio</option>
+   <option>Trabajo</option>
+   <option>Una salida</option>
+   <option>Una fiesta</option>
+   <option>Una ocasión especial</option>
+  </select>
+  <label>¿Qué estilo prefieres?</label>
+  <select id="preference">
+   <option>Elegante</option>
+   <option>Casual</option>
+   <option>Minimalista</option>
+   <option>Urbano</option>
+   <option>Deportivo</option>
+   <option>Creativo</option>
+  </select>
+  <button style="width:100%;margin-top:17px" onclick="createLook()">✨ Generar mi combinación</button>
+ </div>
+ <div id="look"></div>
+</section>
+
+<section id="favorites" class="page">
+ <div class="eyebrow">TUS COMBINACIONES ESPECIALES</div>
+ <h1>Mis favoritos</h1>
+ <p>Aquí estarán los looks que decidas guardar.</p>
+ <div id="saved"></div>
+</section>
+
+<section id="style" class="page">
+ <div class="eyebrow">TU IDENTIDAD</div>
+ <h1>Mi estilo</h1>
+ <p>Cuéntanos qué tipo de ropa y combinaciones disfrutas.</p>
+ <div class="panel">
+  <label>¿Qué estilo te gusta más?</label>
+  <select id="myStyle">
+   <option>Elegante</option><option>Casual</option>
+   <option>Minimalista</option><option>Urbano</option>
+   <option>Deportivo</option><option>Creativo</option>
+  </select>
+  <label>¿Qué valoras más al vestirte?</label>
+  <select id="priority">
+   <option>Comodidad</option><option>Expresar mi personalidad</option>
+   <option>Versatilidad</option><option>Elegancia</option>
+  </select>
+  <button onclick="saveStyle()">Guardar preferencias</button>
+ </div>
+ <p id="styleMessage"></p>
+ <p class="note">Tus preferencias se guardan en este dispositivo.</p>
+</section>
+</main>
+
+<nav>
+ <button class="active" data-page="home" onclick="go('home')"><span>⌂</span>Inicio</button>
+ <button data-page="closet" onclick="go('closet')"><span>♧</span>Armario</button>
+ <button data-page="create" onclick="go('create')"><span>✧</span>Crear look</button>
+ <button data-page="favorites" onclick="go('favorites')"><span>♡</span>Favoritos</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+let items=[];
+let favorites=[];
+let currentLook=null;
+let preferences={};
+
+try{
+ items=JSON.parse(localStorage.getItem('ls_items')||'[]');
+ favorites=JSON.parse(localStorage.getItem('ls_favorites')||'[]');
+ preferences=JSON.parse(localStorage.getItem('ls_preferences')||'{}');
+}catch(e){items=[];favorites=[];preferences={};}
+
+function persist(){
+ try{
+  localStorage.setItem('ls_items',JSON.stringify(items));
+  localStorage.setItem('ls_favorites',JSON.stringify(favorites));
+  localStorage.setItem('ls_preferences',JSON.stringify(preferences));
+  return true;
+ }catch(e){
+  alert('El almacenamiento está lleno. Prueba con fotografías más pequeñas.');
+  return false;
+ }
+}
+function go(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ if(id==='closet')renderItems();
+ if(id==='favorites')renderFavorites();
+ if(id==='home')renderSummary();
+ window.scrollTo(0,0);
+}
+function renderSummary(){
+ $('summary').textContent=items.length+' prendas en tu armario · '+favorites.length+' looks favoritos';
+}
+function addItem(){
+ const name=$('name').value.trim();
+ if(!name){alert('Escribe el nombre de la prenda.');return;}
+ const file=$('photo').files[0];
+ const category=$('category').value;
+ const color=$('color').value.trim();
+ const finish=photo=>{
+  items.push({id:Date.now().toString(),name,category,color,photo});
+  if(persist()){
+   $('name').value='';$('color').value='';$('photo').value='';
+   renderItems();renderSummary();alert('¡Prenda añadida!');
+  }else{items.pop();}
+ };
+ if(!file){finish('');return;}
+ if(!file.type.startsWith('image/')){alert('Selecciona una imagen.');return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const scale=Math.min(1,500/Math.max(img.width,img.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+   canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+   finish(canvas.toDataURL('image/jpeg',0.6));
+  };
+  img.onerror=()=>alert('No se pudo abrir la fotografía.');
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+}
+function renderItems(){
+ $('count').textContent=items.length+' prendas registradas';
+ $('items').innerHTML='';
+ if(!items.length){$('items').innerHTML='<div class="empty">👗<p>Tu armario está vacío. Añade tu primera prenda.</p></div>';return;}
+ items.forEach(item=>{
+  const el=document.createElement('div');el.className='item';
+  const img=item.photo?'<img src="'+item.photo+'" alt="">':'<div style="font-size:30px">👕</div>';
+  const info=document.createElement('div');
+  info.innerHTML='<strong></strong><small></small>';
+  info.querySelector('strong').textContent=item.name;
+  info.querySelector('small').textContent=item.category+(item.color?' · '+item.color:'');
+  const del=document.createElement('button');del.className='remove';del.textContent='Eliminar';
+  del.onclick=()=>{if(confirm('¿Eliminar esta prenda?')){items=items.filter(x=>x.id!==item.id);persist();renderItems();renderSummary();}};
+  el.innerHTML=img;el.append(info,del);$('items').append(el);
+ });
+}
+function createLook(){
+ if(items.length<2){alert('Primero agrega al menos dos prendas a tu armario.');go('closet');return;}
+ const tops=items.filter(x=>x.category==='Parte superior');
+ const bottoms=items.filter(x=>x.category==='Parte inferior');
+ const dresses=items.filter(x=>x.category==='Vestido');
+ const shoes=items.filter(x=>x.category==='Zapatos');
+ const coats=items.filter(x=>x.category==='Abrigo');
+ const accessories=items.filter(x=>x.category==='Accesorio');
+ const pick=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
+ let chosen=[];
+ const dress=pick(dresses);
+ if(dress)chosen.push(dress);
+ else{
+  const top=pick(tops),bottom=pick(bottoms);
+  if(top)chosen.push(top);
+  if(bottom)chosen.push(bottom);
+ }
+ const shoe=pick(shoes),coat=pick(coats),accessory=pick(accessories);
+ if(shoe)chosen.push(shoe);
+ if(coat)chosen.push(coat);
+ if(accessory)chosen.push(accessory);
+ if(chosen.length<2){
+  items.filter(x=>!chosen.includes(x)).slice(0,2-chosen.length).forEach(x=>chosen.push(x));
+ }
+ currentLook={occasion:$('occasion').value,style:$('preference').value,items:chosen};
+ $('look').innerHTML='';
+ const box=document.createElement('div');box.className='result';
+ const title=document.createElement('h2');title.textContent='Tu propuesta de look';
+ const desc=document.createElement('p');desc.textContent=currentLook.occasion+' · Estilo '+currentLook.style;
+ box.append(title,desc);
+ chosen.forEach(item=>{
+  const piece=document.createElement('div');piece.className='piece';
+  piece.textContent=item.name+' — '+item.category;
+  box.append(piece);
+ });
+ const note=document.createElement('p');note.className='note';
+ note.textContent='Esta combinación se crea con reglas sencillas a partir de las prendas que registraste. Todavía no utiliza inteligencia artificial.';
+ box.append(note);
+ const save=document.createElement('button');save.textContent='♡ Guardar look';
+ save.onclick=saveLook;box.append(save);
+ const again=document.createElement('button');again.className='secondary';again.style.marginLeft='7px';again.textContent='Otra combinación';again.onclick=createLook;box.append(again);
+ $('look').append(box);
+}
+function saveLook(){
+ if(!currentLook)return;
+ favorites.unshift({...currentLook,id:Date.now().toString()});
+ if(persist()){renderSummary();alert('Look guardado en favoritos.');}
+ else favorites.shift();
+}
+function renderFavorites(){
+ $('saved').innerHTML='';
+ if(!favorites.length){$('saved').innerHTML='<div class="empty">♡<p>Aún no tienes looks guardados.</p></div>';return;}
+ favorites.forEach(fav=>{
+  const box=document.createElement('div');box.className='favorite';
+  const h=document.createElement('h2');h.textContent=fav.occasion;
+  const p=document.createElement('p');p.textContent='Estilo: '+fav.style;
+  box.append(h,p);
+  fav.items.forEach(item=>{
+   const line=document.createElement('div');line.className='piece';line.textContent=item.name+' — '+item.category;box.append(line);
+  });
+  const del=document.createElement('button');del.className='secondary';del.textContent='Quitar favorito';
+  del.onclick=()=>{favorites=favorites.filter(x=>x.id!==fav.id);persist();renderFavorites();renderSummary();};
+  box.append(del);$('saved').append(box);
+ });
+}
+function saveStyle(){
+ preferences={style:$('myStyle').value,priority:$('priority').value};
+ if(persist())$('styleMessage').textContent='¡Tus preferencias están guardadas!';
+}
+if(preferences.style)$('myStyle').value=preferences.style;
+if(preferences.priority)$('priority').value=preferences.priority;
+renderSummary();
+</script>
+</body>
+</html>
